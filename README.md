@@ -1,89 +1,95 @@
 # Vade Finance
 
-**From invoice to liquidity instantly.**
-**Live domain:** [vade.finance](https://vade.finance)
+Invoice financing marketplace for exporters and investors, with Solana settlement and a Next.js product surface.
 
-## What This Product Actually Does (Degen Version)
+[Live domain](https://vade.finance) · [App](https://vade.finance/app) · [Docs](https://docs.vade.finance)
 
-Exporters are stuck holding IOUs for 30-90 days.  
-We turn those dead invoices into live liquidity.
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs&logoColor=white)
+![Solana](https://img.shields.io/badge/Solana-settlement-14F195?logo=solana&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?logo=prisma&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-BullMQ-DC382D?logo=redis&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-deployed-black?logo=vercel&logoColor=white)
 
-Flow is simple:
-- exporter uploads a real trade invoice
-- platform verifies docs + risk
-- investor funds it at a discount
-- repayment and claim events are tracked on Solana
+## Overview
 
-In plain English:  
-**future cash gets pulled into the present**, and everyone sees the same state machine instead of trusting vibes and spreadsheets.
+Vade Finance is a compliance-oriented invoice financing prototype. Exporters submit trade invoices, the platform verifies and lists them, investors fund verified deals, and repayment is tracked through a shared on-chain/off-chain lifecycle.
 
-This is not a meme coin front-end.  
-This is invoice rails for real-world trade credit, packaged like a clean crypto product.
+The repository is organized as a product demo rather than a code dump: the landing page, app shell, backend APIs, database schema, Solana program specs, and deployment docs all tell one delivery story.
 
-## Product Roles
+## Tech stack
 
-| Role | What they do |
-| --- | --- |
-| Exporter | Creates invoice, gets verified, receives early liquidity |
-| Investor | Funds verified invoices, then claims repayment |
+Next.js 16 · React 19 · TypeScript · Solana · Anchor · PostgreSQL · Prisma · Redis / BullMQ · Docker · Vercel
 
-Core rules:
-- legal docs stay off-chain
-- hashes + lifecycle events go on-chain
-- statuses are human-readable but deterministic
+## Architecture
 
-## Status Flow
+```mermaid
+flowchart LR
+  Exporter[Exporter] --> Web[Next.js app]
+  Investor[Investor] --> Web
+  Payer[Payer] --> Web
 
-1. `Submitted` - invoice created
-2. `Verified` - verification passed
-3. `Listed` - open for funding
-4. `Funded` - investor committed capital
-5. `Repaid` - payer sent repayment
-6. `Claimed` - investor claimed payout
+  Web --> API[Route Handlers / Backend]
+  API --> DB[(PostgreSQL + Prisma)]
+  API --> Queue[(Redis + BullMQ)]
+  API --> Program[Solana program]
 
-No fluff: this is a runnable demo flow you can test in [vade.finance/app](https://vade.finance/app).
+  Program --> Chain[(Solana devnet / settlement)]
+```
 
-## Repo Map
+## What this project demonstrates
 
-- `src/app` - landing, product pages, app shell
-- `src/app/api/v1` - backend API route handlers
-- `src/components` - UI and domain components
-- `src/lib/server` - backend auth/RBAC/invoice logic
-- `prisma/schema.prisma` - PostgreSQL schema
-- `contracts/vade_finance` - Anchor/Solana demo contracts
-- `docs` - runbook and contract/flow specs
+- product thinking around invoice financing and repayment lifecycle design
+- a clean separation between frontend UX, backend orchestration, and chain settlement
+- deterministic status transitions and human-readable business states
+- a demo-ready flow with docs, runbooks, and repeatable local setup
+- portfolio-ready presentation for full-stack, Web3, and DevOps-minded reviewers
 
-## Devnet Demo
+## How it works
 
-Full runbook:
-- `docs/DEVNET_DEMO_RUNBOOK.md`
+1. Exporter creates an invoice and uploads supporting documents.
+2. Platform verifies the documents and risk signals.
+3. Verified invoices are listed for investors.
+4. Investor funds the invoice.
+5. Repayment is recorded and the investor claims payout.
 
-High-level sequence:
-1. deploy contract to devnet
-2. bootstrap mint/config
-3. mint test USDT
-4. run Exporter -> Investor -> Payer -> Investor
+The primary statuses are:
+`Submitted -> Verified -> Listed -> Funded -> Repaid -> Claimed`
 
-## Backend (DB + API)
+## Deployment
 
-Runbook:
+- Frontend and app shell live in `src/app`
+- Backend APIs are implemented as Next.js Route Handlers under `src/app/api/v1/*`
+- PostgreSQL schema is managed in `prisma/schema.prisma`
+- The Solana demo program lives under `contracts/vade_finance`
+- Deployment and domain routing are configured for `vade.finance`, `app.vade.finance`, and `docs.vade.finance`
+
+Runbooks:
+
 - `docs/BACKEND_SETUP.md`
+- `docs/DEVNET_DEMO_RUNBOOK.md`
+- `docs/CONTRACT_INTERFACE.md`
+- `docs/CONTRACT_STATE_MACHINE.md`
 
-Stack:
-- PostgreSQL + Prisma
-- Next.js Route Handlers (`/api/v1/*`)
-- Optional Redis/BullMQ for async verification jobs
+## Quick start
 
-Project setting:
-- backend runs in always-on `dev mode` (`VADE_DEV_MODE=true`) for demo speed
+```bash
+cp .env.example .env.local
+npm install
+npm run dev
+```
 
-## Important
+Then open:
 
-- **Demo/pilot**, not production.
-- Not financial advice.
-- Real launch requires full compliance and regulatory setup.
+- `http://localhost:3000` for the landing page
+- `http://localhost:3000/app` for the application shell
+- `http://localhost:3000/docs` for the docs site
 
----
+## Repository structure
 
-TL;DR:  
-**Vade Finance turns export invoices into liquid, trackable on-chain credit primitives with a clear UX for both sides of the deal.**
+- `src/app` — landing page, app shell, and docs pages
+- `src/components` — UI sections and product modules
+- `src/lib/server` — auth, RBAC, invoice, queue, and validation logic
+- `prisma/schema.prisma` — PostgreSQL schema
+- `contracts/vade_finance` — Solana/Anchor program and related demo code
+- `docs` — backend setup, devnet runbook, and contract/state specs

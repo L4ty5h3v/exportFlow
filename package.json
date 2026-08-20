@@ -1,6 +1,7 @@
 {
-  "name": "hack4",
+  "name": "vade-finance",
   "version": "0.1.0",
+  "description": "Invoice financing marketplace for exporters and investors, with Solana settlement.",
   "private": true,
   "scripts": {
     "dev": "next dev",

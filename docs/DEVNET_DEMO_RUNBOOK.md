@@ -44,7 +44,7 @@ npm run mint:devnet -- <WALLET_C_PUBKEY> 50000
 ## 4) Run frontend
 
 ```bash
-cd /Users/sergeyromanov/hack4
+cd /path/to/Vade-Finance
 npm run dev
 ```
 
